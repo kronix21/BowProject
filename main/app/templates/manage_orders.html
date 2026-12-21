@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Управление заказами — VOGSTYLE{% endblock %}
+
+{% block content %}
+<div class="container product-detail-page">
+    <div class="page-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:20px;">
+            <h1 style="font-size:26px; font-weight:800;">Управление заказами</h1>
+            <a href="{% url 'manage_products' %}" class="btn-outline-pill">← К товарам</a>
+        </div>
+
+        <!-- Фильтры и поиск -->
+        <form method="get" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+            <input type="text" name="q" value="{{ search_query }}" placeholder="Поиск по №, имени, телефону..."
+                   style="padding:10px 14px; border:1px solid var(--border-light); border-radius:10px; min-width:240px;">
+            <select name="status" style="padding:10px 14px; border:1px solid var(--border-light); border-radius:10px;">
+                <option value="">Все статусы</option>
+                {% for val, label in status_choices %}
+                    <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn-dark-pill">Применить</button>
+            <a href="{% url 'manage_orders' %}" class="btn-outline-pill" style="padding:12px 18px;">Сбросить</a>
+        </form>
+
+        <p style="color:var(--text-muted); font-size:13px; margin-bottom:12px;">Найдено заказов: <strong>{{ orders_count }}</strong></p>
+
+        {% if orders %}
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Дата</th>
+                    <th>Покупатель</th>
+                    <th>Телефон</th>
+                    <th>Сумма</th>
+                    <th>Доставка</th>
+                    <th>Статус</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td><strong>#{{ order.id }}</strong></td>
+                    <td>{{ order.created_at|date:"d.m.Y H:i" }}</td>
+                    <td>
+                        {{ order.full_name }}
+                        {% if order.user %}<br><small style="color:var(--text-muted);">{{ order.user.username }}</small>{% endif %}
+                    </td>
+                    <td>{{ order.phone }}</td>
+                    <td><strong>{{ order.total_price }} ₽</strong></td>
+                    <td>{{ order.get_delivery_method_display }}</td>
+                    <td>
+                        <span style="padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700;">
+                            {{ order.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <a href="{% url 'manage_order_detail' order.id %}" class="btn-outline-pill">Открыть</a>
+                            <a href="{% url 'manage_order_delete' order.id %}" class="btn-outline-pill" style="border-color:#c0392b; color:#c0392b;">Удалить</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color:var(--text-muted);">Заказы не найдены.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}VOGSTYLE — Главная{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-top-bar">
+            <span>✦ Детские аксессуары для волос</span>
+        </div>
+
+        <div class="hero-title-wrap">
+            <div class="hero-bg-word">твой выбор</div>
+            <div class="hero-product-box">
+                <img src="{% static 'img/girl.png' %}" alt="Бант BOWSH">
+            </div>
+        </div>
+
+        <div class="hero-about-row">
+            <div class="hero-about-text">
+                <p>Каждый бант VOGSTYLE — сочетание аккуратности, безопасности креплений и практичности для повседневных образов, школы и праздников.</p>
+                <a href="{% url 'catalog' %}" class="btn-dark-pill">Смотреть каталог →</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="new-arrivals-band">
+    <div class="container">
+        <div class="band-header">
+            <h2>Новинки</h2>
+        </div>
+        <div class="new-arrivals-grid">
+            {% for product in new_arrivals %}
+            <div class="product-card">
+                <div class="product-img-wrap">
+                    <span class="product-badge">{% for cat in product.categories.all %}{{ cat.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+                    <a href="{{ product.get_absolute_url }}">
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    </a>
+                </div>
+                <div class="product-card-body">
+                    <a href="{{ product.get_absolute_url }}" class="product-card-title">{{ product.name }}</a>
+                    <div class="product-meta-row">
+                        <span>★ {{ product.average_rating }} / 5</span>
+                        <span class="product-price">{{ product.price }} ₽</span>
+                    </div>
+                    {% if user.is_authenticated %}
+                    <div class="product-card-actions">
+                        <form method="post" action="{% url 'cart_add' product.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-outline-pill" style="width:100%;">В корзину</button>
+                        </form>
+                        <form method="post" action="{% url 'cart_add' product.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="buy_now" value="1">
+                            <button type="submit" class="btn-solid-pill" style="width:100%;">Купить</button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn-solid-pill"
+                       style="display:block; text-align:center; padding:10px; margin-top:auto;">
+                        Войти и купить
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p>Добавьте товары через админ-панель.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="brand-story">
+    <div class="container brand-story-grid">
+        <div class="brand-story-text">
+            <p>Наша команда увлечена удобством и безопасностью детских аксессуаров. Мы подбираем материалы и фурнитуру так, чтобы банты держали форму весь день и не сдавливали волосы.</p>
+            <p>Собственный интернет-магазин позволяет нам напрямую общаться с покупателями, комплектовать наборы под школьную форму и праздничные образы.</p>
+            <a href="{% url 'catalog' %}" class="btn-dark-pill" style="margin-top:8px;">Подробнее о каталоге →</a>
+            <div class="brand-big-letters">VOGSTYLE</div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

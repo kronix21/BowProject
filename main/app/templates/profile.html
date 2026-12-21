@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Личный кабинет — VOGSTYLE{% endblock %}
+
+{% block content %}
+<div class="container product-detail-page">
+    <div class="page-card">
+        <div style="display:flex; justify-content:space-between; align-items:start; flex-wrap:wrap; gap:20px;">
+            <div>
+                <h1 style="font-size:28px; font-weight:800;">Личный кабинет</h1>
+                <p style="color:var(--text-muted); font-size:14px;">{{ user.username }} · {{ user.email|default:"email не указан" }}</p>
+                {% if user.profile.phone %}
+                    <p style="color:var(--text-muted); font-size:14px;">Телефон: {{ user.profile.phone }}</p>
+                {% endif %}
+                <p style="margin-top:8px; display:inline-block; background:var(--bg-page); padding:4px 12px; border-radius:999px; font-size:12px; font-weight:700;">
+                    Роль: {{ user.profile.get_role_display }}{% if user.is_superuser %} Администратор {% endif %}
+                </p>
+            </div>
+            <div>
+                <a href="{% url 'catalog' %}" class="btn-dark-pill">Перейти в каталог →</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-card">
+        <h2 style="font-size:22px; font-weight:800; margin-bottom:16px;">История заказов</h2>
+
+        {% if orders %}
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Дата</th>
+                    <th>Состав</th>
+                    <th>Сумма</th>
+                    <th>Доставка</th>
+                    <th>Статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td><strong>#{{ order.id }}</strong></td>
+                    <td>{{ order.created_at|date:"d.m.Y H:i" }}</td>
+                    <td>
+                        {% for item in order.items.all %}
+                            {{ item.product.name }} × {{ item.quantity }}{% if not forloop.last %}<br>{% endif %}
+                        {% endfor %}
+                    </td>
+                    <td><strong>{{ order.total_price }} ₽</strong></td>
+                    <td>{{ order.get_delivery_method_display }}</td>
+                    <td>
+                        <span style="background:var(--bg-page); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700;">
+                            {{ order.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color:var(--text-muted); font-size:14px;">У вас пока нет заказов.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

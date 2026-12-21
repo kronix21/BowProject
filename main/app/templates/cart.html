@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Корзина — VOGSTYLE{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-card">
+        <h1 style="margin-bottom:20px;">Корзина</h1>
+        {% if cart %}
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Фото</th>
+                    <th>Товар</th>
+                    <th>Цена</th>
+                    <th>Количество</th>
+                    <th>Сумма</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart %}
+                <tr>
+                    <td>{% if item.image %}<img src="{{ item.image }}" class="cart-item-img" alt="">{% endif %}</td>
+                    <td><strong>{{ item.name }}</strong></td>
+                    <td>{{ item.price }} ₽</td>
+                    <td>
+                        <form method="post" action="{% url 'cart_update' item.product_id %}" style="display:flex; gap:6px;">
+                            {% csrf_token %}
+                            <input type="number" name="quantity" value="{{ item.quantity }}" min="1" style="width:60px; padding:4px; border-radius:8px; border:1px solid #ddd;">
+                            <button type="submit" class="btn-outline-pill">OK</button>
+                        </form>
+                    </td>
+                    <td><strong>{{ item.total_price }} ₽</strong></td>
+                    <td>
+                        <form method="post" action="{% url 'cart_remove' item.product_id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-outline-pill">✕</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-size:20px; font-weight:800;">Итого: {{ cart.get_total_price }} ₽</div>
+            <a href="{% url 'checkout' %}" class="btn-dark-pill">Оформить заказ →</a>
+        </div>
+        {% else %}
+        <p style="color:var(--text-muted); margin-bottom:16px;">Ваша корзина пока пуста.</p>
+        <a href="{% url 'catalog' %}" class="btn-dark-pill">Перейти в каталог</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

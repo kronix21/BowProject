@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}О нас — VOGSTYLE{% endblock %}
+
+{% block content %}
+<div class="container product-detail-page">
+    <div class="page-card" style="padding:40px;">
+        <h1 style="font-size:34px; font-weight:800; margin-bottom:16px;">О бренде VOGSTYLE</h1>
+        <p style="font-size:16px; color:#444; max-width:800px; margin-bottom:20px;">
+            VOGSTYLE — это собственный бренд детских бантов и аксессуаров для волос.
+            Мы создаём изделия, которые помогают девочкам выглядеть аккуратно и празднично каждый день:
+            в садике, школе, на утренниках, фотосессиях и семейных торжествах.
+        </p>
+
+        <div class="new-arrivals-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom:30px;">
+            <div class="product-card" style="padding:24px;">
+                <h3 style="margin-bottom:8px;">🎀 Безопасные крепления</h3>
+                <p style="color:var(--text-muted); font-size:14px;">
+                    Используем мягкие резинки, надёжные зажимы и ободки — банты держат форму весь день и не сдавливают волосы.
+                </p>
+            </div>
+            <div class="product-card" style="padding:24px;">
+                <h3 style="margin-bottom:8px;">🧵 Качественные материалы</h3>
+                <p style="color:var(--text-muted); font-size:14px;">
+                    Атлас, репс, органза и фатин — ткани не выгорают, легко чистятся и долго сохраняют форму.
+                </p>
+            </div>
+            <div class="product-card" style="padding:24px;">
+                <h3 style="margin-bottom:8px;">🚚 Прямые продажи</h3>
+                <p style="color:var(--text-muted); font-size:14px;">
+                    Мы также работаем на Wildberries, а теперь открыли собственный интернет-магазин
+                    с полным ассортиментом, наборами и прямыми контактами с покупателями.
+                </p>
+            </div>
+        </div>
+
+        <p style="font-size:15px; color:#444; max-width:800px;">
+            Наш проект развивается вместе с запросами родителей: мы планируем сезонные коллекции к 1 сентября,
+            выпускным и Новому году, а также готовые подарочные наборы. Если у вас есть пожелания —
+            напишите нам на <strong>info@vogstyle.ru</strong>, и мы учтём их в новых коллекциях.
+        </p>
+
+        {% if not user.is_authenticated %}
+        <div style="margin-top:30px;">
+            <a href="{% url 'register' %}" class="btn-dark-pill">Создать аккаунт и перейти в каталог →</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

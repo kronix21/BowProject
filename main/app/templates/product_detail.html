@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} — VOGSTYLE{% endblock %}
+
+{% block content %}
+<div class="container product-detail-page">
+    <div class="breadcrumbs">
+        <a href="{% url 'home' %}">Главная</a> / <a href="{% url 'catalog' %}">Каталог</a> / {{ product.name }}
+    </div>
+
+    <div class="detail-main-grid">
+        <div>
+            <div class="gallery-main">
+                <img id="mainImage" src="{{ product.image.url }}" alt="{{ product.name }}">
+            </div>
+            <div class="gallery-thumbs">
+                <div class="thumb-box active" onclick="changeImage('{{ product.image.url }}', this)">
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                </div>
+                {% for img in product.images.all %}
+                <div class="thumb-box" onclick="changeImage('{{ img.image.url }}', this)">
+                    <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}">
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Информация и покупка (справа) -->
+        <div>
+            <div class="detail-category">
+                {% for cat in product.categories.all %}{{ cat.name }}{% if not forloop.last %} · {% endif %}{% endfor %}
+                · {{ product.color }}
+            </div>
+            <h1 class="detail-title">{{ product.name }}</h1>
+            <div class="detail-price">{{ product.price }} ₽</div>
+
+            <div class="detail-delivery-note">
+                ⏱ Наличие на складе: {{ product.stock }} шт. Отправка в день заказа при оформлении до 18:00.
+            </div>
+
+            <span class="variant-label">Размер</span>
+            <div class="variant-pills">
+                <span class="variant-pill active">{{ product.size }}</span>
+            </div>
+
+            <span class="variant-label">Характеристики изделия</span>
+            <div class="variant-pills">
+                <span class="variant-pill">{{ product.get_attachment_type_display }}</span>
+                <span class="variant-pill">{{ product.material }}</span>
+                <span class="variant-pill">{{ product.get_package_type_display }}</span>
+            </div>
+
+            <form method="post" action="{% url 'cart_add' product.id %}">
+                {% csrf_token %}
+                <div class="detail-buy-row">
+                    <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" style="width:70px; text-align:center; border-radius:999px; border:1px solid var(--border-light); font-weight:700;">
+                    <button type="submit" class="btn-solid-pill">Добавить в корзину</button>
+                </div>
+            </form>
+
+            <div class="info-accordion-box">
+                <h4>Описание и посадка</h4>
+                <p>{{ product.description }}</p>
+            </div>
+
+            <div class="info-accordion-box">
+                <h4>Доставка и оплата</h4>
+                <p>Курьером до двери или в пункт выдачи. Онлайн-оплата картой либо оплата при получении.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Рейтинг и отзывы (как на скриншоте 3) -->
+    <div class="reviews-section">
+        <h2>Рейтинг и отзывы</h2>
+        <div class="reviews-grid">
+            <div>
+                <div class="rating-big">{{ product.average_rating }} <span>/ 5</span></div>
+                <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">({{ product.reviews.count }} отзыва)</p>
+            </div>
+
+            <div>
+                {% for review in product.reviews.all %}
+                <div class="review-card" style="margin-bottom:10px;">
+                    <div class="review-card-header">
+                        <span>{{ review.author }}</span>
+                        <span>★ {{ review.rating }} · {{ review.created_at }}</span>
+                    </div>
+                    <p>{{ review.text }}</p>
+                </div>
+                {% empty %}
+                <p style="color:var(--text-muted); font-size:14px;">Отзывов пока нет — станьте первым!</p>
+                {% endfor %}
+            </div>
+
+            <div class="review-form-box">
+                <h4 style="margin-bottom:10px;">Оставить отзыв</h4>
+                        
+                {% if already_reviewed %}
+                    <p style="font-size:13px; color:var(--text-muted);">
+                        Вы уже оставили отзыв на этот товар. Спасибо!
+                    </p>
+                
+                {% elif can_review %}
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ review_form.as_p }}
+                        <button type="submit" name="submit_review" class="btn-solid-pill" style="width:100%; padding:10px;">
+                            Отправить отзыв
+                        </button>
+                    </form>
+                
+                {% elif not has_delivered_order %}
+                    <p style="font-size:13px; color:var(--text-muted);">
+                        ✦ Отзыв могут оставить только покупатели, которые заказали этот товар
+                        и уже получили его (статус заказа «Доставлен»).
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Вам также может понравиться -->
+    <h2 style="font-size:26px; font-weight:800; margin-bottom:20px;">Вам также может понравиться</h2>
+    <div class="new-arrivals-grid" style="grid-template-columns: repeat(4, 1fr);">
+        {% for item in related_products %}
+        <div class="product-card">
+            <div class="product-img-wrap">
+                <span class="product-badge">
+                    {% for cat in item.categories.all %}{{ cat.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                </span>
+                <a href="{{ item.get_absolute_url }}">
+                    <img src="{{ item.image.url }}" alt="{{ item.name }}">
+                </a>
+            </div>
+            <div class="product-card-body">
+                <a href="{{ item.get_absolute_url }}" class="product-card-title">{{ item.name }}</a>
+                <div class="product-meta-row">
+                    <span>★ {{ item.average_rating }}</span>
+                    <span class="product-price">{{ item.price }} ₽</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function changeImage(url, el) {
+    document.getElementById('mainImage').src = url;
+    document.querySelectorAll('.thumb-box').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+}
+</script>
+{% endblock %}

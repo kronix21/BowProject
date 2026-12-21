@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Каталог детских бантов — VOGSTYLE{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Верхний баннер как на скриншоте 1 -->
+    <div class="catalog-banner">
+        <h1>Каталог бантов</h1>
+        <form method="get" class="catalog-search-form">
+            <input type="text" name="q" value="{{ search_query }}" placeholder="Поиск по названию или описанию...">
+            <button type="submit" class="btn-search">Найти</button>
+        </form>
+    </div>
+
+    <div class="catalog-layout">
+        <!-- Левая колонка Category / Filters -->
+        <aside class="sidebar">
+            <form method="get">
+                {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+                {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
+            
+                <div class="filter-group">
+                    <h3>Категории</h3>
+                    <ul class="filter-list filter-checkboxes">
+                        {% for cat in categories %}
+                        <li>
+                            <label>
+                                <input type="checkbox" name="category" value="{{ cat.slug }}"
+                                       {% if cat.slug in selected_categories %}checked{% endif %}>
+                                {{ cat.name }}
+                            </label>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            
+                <div class="filter-group">
+                    <h4>Цвет</h4>
+                    <ul class="filter-list filter-checkboxes">
+                        {% for c in colors %}
+                        <li>
+                            <label>
+                                <input type="checkbox" name="color" value="{{ c }}"
+                                       {% if c in selected_colors %}checked{% endif %}>
+                                {{ c }}
+                            </label>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            
+                <div class="filter-group">
+                    <h4>Материал</h4>
+                    <ul class="filter-list filter-checkboxes">
+                        {% for m in materials %}
+                        <li>
+                            <label>
+                                <input type="checkbox" name="material" value="{{ m }}"
+                                       {% if m in selected_materials %}checked{% endif %}>
+                                {{ m }}
+                            </label>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            
+                <div class="filter-group">
+                    <h4>Тип крепления</h4>
+                    <ul class="filter-list filter-checkboxes">
+                        {% for val, label in attachment_choices %}
+                        <li>
+                            <label>
+                                <input type="checkbox" name="attachment" value="{{ val }}"
+                                       {% if val in selected_attachments %}checked{% endif %}>
+                                {{ label }}
+                            </label>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            
+                <div style="display:grid; grid-template-columns:1fr; gap:8px; margin-top:14px;">
+                    <button type="submit" class="btn-dark-pill" style="justify-content:center;">Применить фильтры</button>
+                    <a href="{% url 'catalog' %}" class="btn-outline-pill" style="text-align:center;">Сбросить</a>
+                </div>
+            </form>
+        </aside>
+
+        <!-- Сетка товаров (3 колонки, без рекомендаций и подписки) -->
+        <div>
+            <div class="products-grid">
+                {% for product in products %}
+                <div class="product-card">
+                    <div class="product-img-wrap">
+                        <span class="product-badge">{% for cat in product.categories.all %}{{ cat.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+                        <a href="{{ product.get_absolute_url }}">
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        </a>
+                    </div>
+                    <div class="product-card-body">
+                        <a href="{{ product.get_absolute_url }}" class="product-card-title">{{ product.name }}</a>
+                        <div class="product-meta-row">
+                            <span>★ {{ product.average_rating }} ({{ product.reviews.count }} отз.)</span>
+                            <span class="product-price">{{ product.price }} ₽</span>
+                        </div>
+                        <div class="product-card-actions">
+                            <form method="post" action="{% url 'cart_add' product.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-outline-pill" style="width:100%;">В корзину</button>
+                            </form>
+                            <form method="post" action="{% url 'cart_add' product.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="buy_now" value="1">
+                                <button type="submit" class="btn-solid-pill" style="width:100%;">Купить</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p>По выбранным параметрам товары не найдены.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

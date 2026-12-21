@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — VOGSTYLE{% endblock %}
+
+{% block content %}
+<div class="container product-detail-page" style="max-width:780px;">
+    <div class="page-card">
+        <h1 style="font-size:24px; font-weight:800; margin-bottom:18px;">{{ title }}</h1>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <small style="color:#c0392b;">{{ field.errors.0 }}</small>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div style="display:flex; gap:10px; margin-top:16px;">
+                <button type="submit" class="btn-dark-pill">Сохранить</button>
+                <a href="{% url 'manage_products' %}" class="btn-outline-pill" style="padding:12px 22px;">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

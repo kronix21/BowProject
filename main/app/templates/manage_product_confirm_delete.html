@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Удалить товар — VOGSTYLE{% endblock %}
+
+{% block content %}
+<div class="container product-detail-page" style="max-width:520px;">
+    <div class="page-card">
+        <h1 style="font-size:22px; font-weight:800; margin-bottom:10px;">Удалить товар?</h1>
+        <p style="color:var(--text-muted); margin-bottom:20px;">
+            Товар <strong>«{{ product.name }}»</strong> будет удалён без возможности восстановления.
+        </p>
+        <form method="post" style="display:flex; gap:10px;">
+            {% csrf_token %}
+            <button type="submit" class="btn-dark-pill" style="background:#c0392b;">Да, удалить</button>
+            <a href="{% url 'manage_products' %}" class="btn-outline-pill" style="padding:12px 22px;">Отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

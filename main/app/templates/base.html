@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}VOGSTYLE — Детские банты и аксессуары{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-inner">
+        <a href="{% url 'home' %}" class="logo">✦ VOGSTYLE</a>
+
+        <!-- Правая часть для мобильных: корзина + бургер -->
+        <div class="header-mobile-right">
+            {% if user.is_authenticated %}
+                <a href="{% url 'cart_detail' %}" class="cart-link mobile-cart" aria-label="Корзина">
+                    <img src="{% static 'img/cart.svg' %}" alt="" width="16px" height="16px">
+                </a>
+            {% endif %}
+            <button type="button" class="burger-btn" id="burgerBtn"
+                    aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+
+        <!-- Сворачиваемое меню -->
+        <div class="header-collapse" id="mobileMenu">
+            <nav class="nav-links">
+                <a href="{% url 'home' %}">Главная</a>
+                <a href="{% url 'about' %}">О нас</a>
+
+                {% if user.is_authenticated %}
+                    <a href="{% url 'catalog' %}">Каталог</a>
+                    {% if user.is_superuser or user.profile.is_admin %}
+                        <a href="{% url 'manage_products' %}" class="nav-admin-link">⚙ Управление товарами</a>
+                        <a href="{% url 'manage_orders' %}" class="nav-admin-link">⚙ Управление заказами</a>
+                    {% endif %}
+                {% endif %}
+            </nav>
+
+            <div class="header-actions">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'cart_detail' %}" class="cart-link desktop-only"><img src="{% static 'img/cart.svg' %}" alt="" width="16px" height="16px"> Корзина</a>
+                    <a href="{% url 'profile' %}" class="cart-link"><img src="{% static 'img/user.svg' %}" alt="" width="16px" height="16px"> {{ user.username }}</a>
+                    <a href="{% url 'logout' %}" class="btn-outline-pill" style="padding:8px 16px;">Выйти</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="cart-link">Войти</a>
+                    <a href="{% url 'register' %}" class="btn-dark-pill" style="padding:9px 18px;">Регистрация</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</header>
+
+{% if messages %}
+<div class="container" style="margin-top: 14px;">
+    {% for message in messages %}
+        <div style="background:#fff; padding:12px 18px; border-radius:12px; margin-bottom:8px; font-size:14px; border-left:4px solid #1a1a1a;">
+            {{ message }}
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <a href="{% url 'home' %}" class="logo" style="margin-bottom:10px;">✦ VOGSTYLE</a>
+                <p style="color:var(--text-muted); font-size:13px;">
+                    Собственный бренд детских бантов и аксессуаров для волос. Работаем напрямую и также представлены на Wildberries.
+                </p>
+            </div>
+            <div>
+                <h5>Каталог</h5>
+                <ul>
+                    <li><a href="{% url 'catalog' %}">Все банты</a></li>
+                </ul>
+            </div>
+            <div>
+                <h5>Покупателям</h5>
+                <ul>
+                    <li>Оплата и доставка</li>
+                    <li>Возврат и обмен</li>
+                    <li>Отзывы</li>
+                </ul>
+            </div>
+            <div>
+                <h5>Контакты</h5>
+                <ul>
+                    <li>info@vogstyle.ru</li>
+                    <li>+7 (999) 123-45-67</li>
+                    <li>Ежедневно 10:00–20:00</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 VOGSTYLE. Все права защищены.</span>
+            <span>Политика конфиденциальности</span>
+        </div>
+    </div>
+</footer>
+<script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>
